@@ -25,6 +25,30 @@ sudo bash install.sh
 
 The installer builds for the running kernel, installs only `em28xx-dkms/1.2`, and preserves earlier registered versions. It does not unload drivers, reboot, or change boot settings. Existing version 1.2 source is preserved rather than overwritten. Close capture applications before changing drivers.
 
+### Repair after a kernel update
+
+The current source installer also builds and installs an already registered version 1.2 for the running kernel. The original v1.2 release installer stops at registration and only prints manual build/install commands; registration alone does not mean the driver is installed for your current kernel.
+
+To obtain the corrected installer, use the current source (requires Git) after installing the dependencies above:
+
+```bash
+git clone https://github.com/NursePandaz/usblive2-e1-linux7.git
+cd usblive2-e1-linux7
+sudo bash install.sh
+```
+
+Existing registered source is retained, so this repairs a missing build/installation without replacing it. Kernel upgrades still require an explicit install because automatic installation is disabled. A loaded older module still needs activation as described below. The corrected installer does not change Secure Boot or enroll signing keys.
+
+If another computer fails, report its Linux version, `uname -r`, `lsusb -d 2040:`, `dkms status -m em28xx-dkms -v 1.2`, and the exact installation or capture error. This driver targets USB ID **2040:c220**; another Hauppauge revision may use a different driver. Compilation does not establish working capture on a different computer.
+
+### Installer regression checks
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+These checks mock DKMS and do not install or load modules. They cover registered-only and previous-kernel states and propagation of status, build, and install failures.
+
 ### Activate
 
 If no em28xx driver is already loaded:
