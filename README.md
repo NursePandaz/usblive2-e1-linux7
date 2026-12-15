@@ -37,7 +37,7 @@ cd usblive2-e1-linux7
 sudo bash install.sh
 ```
 
-Existing registered source is retained, so this repairs a missing build/installation without replacing it. Kernel upgrades still require an explicit install because automatic installation is disabled. A loaded older module still needs activation as described below. The corrected installer does not change Secure Boot or enroll signing keys.
+The installer uses the standard `/usr/src` and `/var/lib/dkms` trees. A fresh install copies source files with root ownership and read-only access for other users. Before reusing an existing registration, it checks the source tree's ownership, permissions, file types, and registration link. If an older installation fails these checks, restore its source from a trusted copy with root ownership, mode 0755 for directories and 0644 for files. Review the source before reusing it. Kernel upgrades still require an explicit install because automatic installation is disabled. A loaded older module still needs activation as described below. The corrected installer does not change Secure Boot or enroll signing keys.
 
 If another computer fails, report its Linux version, `uname -r`, `lsusb -d 2040:`, `dkms status -m em28xx-dkms -v 1.2`, and the exact installation or capture error. This driver targets USB ID **2040:c220**; another Hauppauge revision may use a different driver. Compilation does not establish working capture on a different computer.
 
@@ -47,7 +47,7 @@ If another computer fails, report its Linux version, `uname -r`, `lsusb -d 2040:
 python3 -m unittest discover -s tests -v
 ```
 
-These checks mock DKMS and do not install or load modules. They cover registered-only and previous-kernel states and propagation of status, build, and install failures.
+These checks mock DKMS and do not install or load modules. They cover registered-only and previous-kernel states, command failures, source ownership and permissions, and symlink rejection. The ownership fixtures run in temporary directories and use `fakeroot` when run as an ordinary user. Install `fakeroot` to include those cases.
 
 ### Activate
 
